@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kharcha Rupaiya | Finance Manager</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0b0f1a;
+            --card: #161c2d;
+            --accent: #6366f1;
+            --success: #10b981;
+            --danger: #f43f5e;
+            --text: #f8fafc;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0; padding: 0; height: 100vh; overflow: hidden;
+        }
+
+        /* Screens */
+        .screen { display: none; height: calc(100vh - 70px); padding: 20px; overflow-y: auto; box-sizing: border-box; }
+        .active-screen { display: block; animation: fadeIn 0.3s ease; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .card {
+            background: var(--card); border-radius: 20px; padding: 20px;
+            margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* Inputs */
+        input, select {
+            width: 100%; padding: 14px; margin-bottom: 12px; border-radius: 12px;
+            border: none; background: #242f48; color: white; font-size: 15px; box-sizing: border-box;
+        }
+
+        .btn {
+            width: 100%; padding: 15px; border-radius: 12px; border: none;
+            font-weight: 600; cursor: pointer; transition: 0.2s; font-size: 16px;
+        }
+        .btn-primary { background: var(--accent); color: white; }
+
+        /* Nav Bar */
+        .bottom-nav {
+            position: fixed; bottom: 0; width: 100%; height: 70px;
+            background: var(--card); display: flex; justify-content: space-around;
+            align-items: center; border-top: 1px solid #242f48;
+        }
+        .nav-item { text-align: center; color: #94a3b8; font-size: 11px; cursor: pointer; }
+        .nav-item.active { color: var(--accent); }
+        .nav-icon { font-size: 22px; display: block; margin-bottom: 2px; }
+
+        /* Transactions */
+        .transaction {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px 0; border-bottom: 1px solid #242f48;
+        }
+        .tx-icon { width: 40px; height: 40px; background: #242f48; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-right: 12px; }
+
+        /* Settings */
+        .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #242f48; }
+    </style>
+</head>
+<body>
+
+    <div id="home" class="screen active-screen">
+        <h2 style="margin:0; color:var(--accent);">Kharcha Rupaiya</h2>
+        <p style="margin: 0 0 20px 0; color:#94a3b8; font-size:14px;">Aapka Smart Hisab Kitab</p>
+
+        <div class="card" style="background: linear-gradient(135deg, #6366f1, #a855f7);">
+            <div style="opacity: 0.8; font-size: 14px;">Is Mahine ka Kharcha</div>
+            <div style="font-size: 32px; font-weight: 600;" id="total-val">₹ 0</div>
+            <div style="margin-top: 15px; height: 8px; background: rgba(255,255,255,0.2); border-radius: 10px;">
+                <div id="bar-fill" style="width: 0%; height: 100%; background: #fff; border-radius: 10px;"></div>
+            </div>
+            <div id="status-text" style="font-size: 12px; margin-top: 8px;">Budget: 0% used</div>
+        </div>
+
+        <div class="card">
+            <h4 style="margin-top:0">Entry Karein</h4>
+            <input type="date" id="date">
+            <select id="category">
+                <option value="🍔 Food">🍔 Khana Pina</option>
+                <option value="🚗 Travel">🚗 Travel/Petrol</option>
+                <option value="🛍️ Shopping">🛍️ Shopping</option>
+                <option value="💡 Bills">💡 Bill/Recharge</option>
+                <option value="✨ Other">✨ Anya (Other)</option>
+            </select>
+            <input type="number" id="amt" placeholder="Kitne Rupaye? (₹)">
+            <input type="text" id="note" placeholder="Kahan kharch kiya?">
+            <button class="btn btn-primary" onclick="addExpense()">Rupaiya Save Karein</button>
+        </div>
+    </div>
+
+    <div id="history" class="screen">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <h2 style="margin:0;">Lenden History</h2>
+            <button onclick="exportToCSV()" style="background:none; border:1px solid var(--accent); color:var(--accent); border-radius:8px; padding:5px 12px; font-size:12px;">Export Report</button>
+        </div>
+        <div class="card" id="history-list">
+            </div>
+    </div>
+
+    <div id="settings" class="screen">
+        <h2 style="margin-bottom:20px;">Settings</h2>
+        <div class="card">
+            <div class="setting-row">
+                <span>Monthly Budget (₹)</span>
+                <input type="number" id="budget-input" style="width: 100px; margin:0; padding:8px;" onchange="updateBudget()">
+            </div>
+            <div class="setting-row">
+                <span>App Name</span>
+                <b>Kharcha Rupaiya</b>
+            </div>
+            <div class="setting-row" style="border:none;">
+                <span>Language</span>
+                <b>Hinglish</b>
+            </div>
+        </div>
+
+        <button class="btn" style="background: rgba(244, 63, 94, 0.1); color: var(--danger); border: 1px solid var(--danger);" onclick="clearData()">Clear All Records</button>
+        
+        <p style="text-align: center; font-size: 12px; color: #444; margin-top: 30px;">Made with ❤️ for Kharcha Rupaiya</p>
+    </div>
+
+    <nav class="bottom-nav">
+        <div class="nav-item active" onclick="showScreen('home', this)">
+            <span class="nav-icon">💰</span>Dash
+        </div>
+        <div class="nav-item" onclick="showScreen('history', this)">
+            <span class="nav-icon">📜</span>History
+        </div>
+        <div class="nav-item" onclick="showScreen('settings', this)">
+            <span class="nav-icon">⚙️</span>Settings
+        </div>
+    </nav>
+
+    <script>
+        let db = JSON.parse(localStorage.getItem('kharchaRupaiyaDB')) || [];
+        let myBudget = localStorage.getItem('myBudget') || 10000;
+
+        document.getElementById('date').valueAsDate = new Date();
+
+        function showScreen(screenId, el) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active-screen'));
+            document.getElementById(screenId).classList.add('active-screen');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            el.classList.add('active');
+            render();
+        }
+
+        function addExpense() {
+            let cat = document.getElementById('category').value;
+            let amt = document.getElementById('amt').value;
+            let note = document.getElementById('note').value || 'Kharcha';
+            let date = document.getElementById('date').value;
+            
+            if(!amt) return alert("Bhai, amount toh likho!");
+
+            db.unshift({cat, amt: parseFloat(amt), note, date});
+            localStorage.setItem('kharchaRupaiyaDB', JSON.stringify(db));
+            
+            document.getElementById('amt').value = '';
+            document.getElementById('note').value = '';
+            alert("Rupaiya Save Ho Gaya!");
+            render();
+        }
+
+        function render() {
+            let total = 0;
+            let list = document.getElementById('history-list');
+            list.innerHTML = '';
+
+            db.forEach(item => {
+                total += item.amt;
+                list.innerHTML += `
+                    <div class="transaction">
+                        <div style="display:flex; align-items:center;">
+                            <div class="tx-icon">${item.cat.split(' ')[0]}</div>
+                            <div>
+                                <b>${item.cat.split(' ')[1]}</b><br>
+                                <small style="color:#94a3b8">${item.date} | ${item.note}</small>
+                            </div>
+                        </div>
+                        <div style="color:var(--danger); font-weight:600;">-₹${item.amt}</div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('total-val').innerText = "₹ " + total.toLocaleString();
+            let perc = (total / myBudget) * 100;
+            document.getElementById('bar-fill').style.width = (perc > 100 ? 100 : perc) + "%";
+            document.getElementById('status-text').innerText = `Budget: ${perc.toFixed(1)}% used of ₹${myBudget}`;
+            document.getElementById('budget-input').value = myBudget;
+        }
+
+        function updateBudget() {
+            myBudget = document.getElementById('budget-input').value;
+            localStorage.setItem('myBudget', myBudget);
+            render();
+        }
+
+        function clearData() {
+            if(confirm("Saara hisab saaf kar dein?")) {
+                db = [];
+                localStorage.removeItem('kharchaRupaiyaDB');
+                render();
+            }
+        }
+
+        function exportToCSV() {
+            let csv = "Date,Category,Note,Amount\n";
+            db.forEach(row => { csv += `${row.date},${row.cat},${row.note},${row.amt}\n`; });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Kharcha_Rupaiya_Report.csv';
+            a.click();
+        }
+
+        render();
+    </script>
+</body>
+</html>
